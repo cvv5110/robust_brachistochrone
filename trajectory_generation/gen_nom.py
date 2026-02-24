@@ -30,6 +30,7 @@ ocp.add_constant('v_0', 0)
 # terminal conditions
 ocp.add_constant('x_f', 1)
 ocp.add_constant('y_f', -1)
+ocp.add_constant('v_f', 0)
 
 # set cost
 ocp.set_cost('0', '1', '0')
@@ -43,13 +44,14 @@ ocp.add_constraint('initial', 'v - v_0')
 
 ocp.add_constraint('terminal', 'x - x_f')
 ocp.add_constraint('terminal', 'y - y_f')
+ocp.add_constraint('terminal', 'v - v_f')
 
 # set solvers
 comp_dual  = SymDual(ocp, control_method='algebraic')
 num_solver = SciPySolver(comp_dual, tol=1e-5, bc_tol=1e-5)
 guess      = auto_guess(comp_dual, u=-45 / 180 * np.pi)
 cont       = ContinuationHandler(num_solver, guess)
-cont.add_linear_series(500, {'x_f': 30.0, 'y_f': -30.0})
+cont.add_linear_series(500, {'x_f': 30.0, 'y_f': -30.0, 'v_f': 0.0})
 sol_set    = cont.run_continuation()
 sol        = sol_set[-1]
 
